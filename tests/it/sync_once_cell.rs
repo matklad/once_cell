@@ -195,33 +195,21 @@ fn debug_impl() {
 }
 
 #[test]
-#[cfg_attr(miri, ignore)] // miri doesn't support processes
+#[cfg_attr(miri, ignore)] // miri rejects the still-blocked thread at exit
 #[cfg(feature = "std")]
 fn reentrant_init() {
-    let examples_dir = {
-        let mut exe = std::env::current_exe().unwrap();
-        exe.pop();
-        exe.pop();
-        exe.push("examples");
-        exe
-    };
-    let bin = examples_dir
-        .join("reentrant_init_deadlocks")
-        .with_extension(std::env::consts::EXE_EXTENSION);
-    let mut guard = Guard { child: std::process::Command::new(bin).spawn().unwrap() };
-    std::thread::sleep(std::time::Duration::from_secs(2));
-    let status = guard.child.try_wait().unwrap();
-    assert!(status.is_none());
-
-    struct Guard {
-        child: std::process::Child,
-    }
-
-    impl Drop for Guard {
-        fn drop(&mut self) {
-            let _ = self.child.kill();
-        }
-    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    // The thread is expected to block forever, so it is deliberately not joined.
+    std::thread::spawn(move || {
+        let cell = OnceCell::<u32>::new();
+        cell.get_or_init(|| {
+            cell.get_or_init(|| 1);
+            2
+        });
+        let _ = tx.send(());
+    });
+    // If the init hasn't finished by now, it never will.
+    assert!(rx.recv_timeout(std::time::Duration::from_secs(2)).is_err());
 }
 
 #[cfg(not(feature = "std"))]

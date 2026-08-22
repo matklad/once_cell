@@ -76,10 +76,6 @@ name = "lazy_static"
 required-features = ["std"]
 
 [[example]]
-name = "reentrant_init_deadlocks"
-required-features = ["std"]
-
-[[example]]
 name = "regex"
 required-features = ["std"]
 
