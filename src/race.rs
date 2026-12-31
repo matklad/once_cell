@@ -58,8 +58,7 @@ impl OnceNonZeroUsize {
         NonZeroUsize::new(val)
     }
 
-    /// Get the reference to the underlying value, without checking if the cell
-    /// is initialized.
+    /// Get the underlying value, without checking if the cell is initialized.
     ///
     /// # Safety
     ///
