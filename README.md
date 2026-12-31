@@ -44,6 +44,21 @@ fn main() {
 
 More patterns and use-cases are in the [docs](https://docs.rs/once_cell/)!
 
+# `no_std` support
+
+`once_cell` works in `#![no_std]` crates when the default `std` feature is disabled. Enable `race`
+for the lock-free API, or `critical-section` for blocking `sync` initialization:
+
+```toml
+[dependencies]
+once_cell = { version = "1", default-features = false, features = ["critical-section"] }
+```
+
+`race::OnceCell` can call the initialization closure more than once and lets one caller win the
+value. `critical-section` implements the blocking `sync::OnceCell` and `sync::Lazy` types. The
+`alloc` feature adds `race::OnceBox`. Read the
+[`once_cell` documentation](https://docs.rs/once_cell/) for the caveats.
+
 # Related crates
 
 * [double-checked-cell](https://github.com/niklasf/double-checked-cell)

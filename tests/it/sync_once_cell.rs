@@ -198,16 +198,17 @@ fn debug_impl() {
 #[cfg_attr(miri, ignore)] // miri doesn't support processes
 #[cfg(feature = "std")]
 fn reentrant_init() {
-    let examples_dir = {
-        let mut exe = std::env::current_exe().unwrap();
-        exe.pop();
-        exe.pop();
-        exe.push("examples");
-        exe
+    let bin = {
+        let mut dir = std::env::current_exe().unwrap();
+        let name = format!("reentrant_init_deadlocks{}", std::env::consts::EXE_SUFFIX);
+        loop {
+            let candidate = dir.join("examples").join(&name);
+            if candidate.exists() {
+                break candidate;
+            }
+            assert!(dir.pop(), "could not locate examples/{name}");
+        }
     };
-    let bin = examples_dir
-        .join("reentrant_init_deadlocks")
-        .with_extension(std::env::consts::EXE_EXTENSION);
     let mut guard = Guard { child: std::process::Command::new(bin).spawn().unwrap() };
     std::thread::sleep(std::time::Duration::from_secs(2));
     let status = guard.child.try_wait().unwrap();
